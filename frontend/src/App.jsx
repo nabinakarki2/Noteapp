@@ -1,38 +1,45 @@
-import './App.css'
-import AddNote from './Component/AddNote'
-import Categories from './Component/Categories'
-import EditNote from './Component/EditNote'
-import Login from './Component/Login'
-import Navbar from './Component/Navbar'
-import Notes from './Component/Notes'
-import Sidebar from './Component/Sidebar'
-import Signup from './Component/Signup'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-
-
+import './App.css'
+import { AuthProvider } from './Context/AuthContext'
+import Layout from './Layout/Layout'
+import Login from './Component/Login'
+import Signup from './Component/Signup'
+import ProtectedRoute from './Route/ProtectedRoute'
+import Categories from './Component/Categories'
+import Notes from './Component/Notes'
+import AddNote from './Component/AddNote'
+import EditNote from './Component/EditNote'
 
 function App() {
-
   return (
-    <>
-
-
+    <AuthProvider>
       <BrowserRouter>
-        <Navbar />
-        <div className='flex'>
-          <Sidebar />
-          <Routes>
-            {/* <Route path='/' element={<Login />} />
-          <Route path='/signup' element={<Signup />} /> */}
-            <Route path='/' element={<Categories />} />
-            <Route path='/mynotes' element={<Notes />} />
-            <Route path='/addnote' element={<AddNote />} />
-            <Route path='/editnote' element={<EditNote />} />
+        <Routes>
+          {/* 
+          <Route path="/" element={<Login/>} />
+          <Route path="/signup" element={<Signup />} /> */}
+          <Route path='/' element={<Login />} />
+          <Route path='/signup' element={<Signup />} />
 
-          </Routes>
-        </div>
+
+
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Layout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/dashboard/categories" element={<Categories />} />
+            <Route path="/dashboard/mynotes" element={<Notes />} />
+            <Route path="/dashboard/addnote" element={<AddNote />} />
+            <Route path="/dashboard/editnote" element={<EditNote />} />
+          </Route>
+
+        </Routes>
       </BrowserRouter>
-    </>
+    </AuthProvider>
   )
 }
 

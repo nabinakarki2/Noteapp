@@ -1,10 +1,30 @@
 import { AiOutlineFileAdd } from "react-icons/ai";
-import { MdKeyboardArrowDown } from "react-icons/md";
+import { MdKeyboardArrowDown, MdOutlineDeleteOutline } from "react-icons/md";
 import { IoArrowDown } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import axios from "axios";
+import { FiEdit2 } from "react-icons/fi";
 
 const Notes = () => {
-    const navigate = useNavigate()
+    const API = import.meta.env.VITE_API_URL;
+    const navigate = useNavigate();
+    const [notes, setNotes] = useState([]);
+    const fetchData = async () => {
+        try {
+            const res = await axios.get(`${API}/note`);
+            setNotes(res.data);
+        } catch (err) {
+            console.log(err);
+        }
+    };
+    const handleDelete = async (id) => {
+        const res = await axios.delete(`${API}/note/${id}`)
+        fetchData()
+    }
+    useEffect(() => {
+        fetchData()
+    }, [])
     return (
         <div className="w-full min-h-screen bg-gray-50 flex flex-col px-6 py-8">
 
@@ -15,9 +35,9 @@ const Notes = () => {
                 </div>
 
                 <button onClick={() => {
-                    navigate('/addnote')
+                    navigate('/dashboard/addnote')
                 }} className="bg-blue-700 hover:bg-blue-800 transition text-white flex items-center gap-2 px-4 py-1 rounded shadow-sm">
-                    <AiOutlineFileAdd className="text-lg" />
+                    <AiOutlineFileAdd className="text-lg " />
                     New Note
                 </button>
             </div>
@@ -58,18 +78,50 @@ const Notes = () => {
                 </div>
 
             </div>
-            <div className="bg-white flex flex-col sm:w-fit  items-center border-b  justify-center gap-2 lg:w-5xl mx-auto mt-6 rounded-t-md h-1/2">
 
-                <AiOutlineFileAdd size={26} color="gray" />
-                <h1 className="font-semibold">No notes found</h1>
-                <p className="text-gray-600 text-sm">Get started by creating your first note</p>
-                <button onClick={() => {
-                    navigate('/addnote')
-                }} className="bg-blue-700  hover:bg-blue-800  transition text-white flex items-center gap-2 px-4 py-1 rounded  shadow-sm">
-                    <AiOutlineFileAdd className="text-lg" />
-                    Create Note
-                </button>
-            </div>
+            {notes.length === 0 ? (
+                <div className="bg-white flex flex-col sm:w-fit  items-center border-b  justify-center gap-4 py-6 lg:w-5xl mx-auto mt-6 rounded-t-md h-1/2">
+
+                    <AiOutlineFileAdd size={26} color="gray" />
+                    <h1 className="font-semibold">No notes found</h1>
+                    <p className="text-gray-600 text-sm">Get started by creating your first note</p>
+                    <button
+                        onClick={() => {
+                            navigate('/dashboard/addnote')
+                        }} className="bg-blue-700 transition text-white flex items-center gap-2 px-4 py-1 rounded  shadow-sm">
+                        <AiOutlineFileAdd className="text-lg" />
+                        Create Note
+                    </button>
+                </div>
+            ) :
+                <div className=" mt-6 px-4 ">
+                    {notes.map((val, i) => {
+                        return (
+                            <div className="flex flex-col bg-white w-full  py-6 gap-4 rounded px-4">
+
+                                <div className="flex  items-center justify-between">
+                                    <span className="font-semibold">{val.title}</span>
+                                    <div className="flex items-center gap-3">
+                                        <FiEdit2 size={12} color='blue' onClick={() => {
+                                            navigate('/dashboard/editnote')
+                                        }} className="cursor-pointer" />
+                                        <MdOutlineDeleteOutline size={16} color='red' onClick={() => {
+                                            handleDelete(val.id)
+                                        }} />
+                                    </div>
+                                </div>
+                                <span className="text-gray-500 text-sm font-sans">{val.category}</span>
+                                <span className="text-gray-500 font-sans text-sm">{val.description}</span>
+
+                                <hr className="text-gray-300" />
+                            </div>
+                        )
+                    })}
+
+
+                </div>
+            }
+
         </div>
     );
 };
