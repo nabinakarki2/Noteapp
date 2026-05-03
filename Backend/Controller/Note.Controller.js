@@ -14,3 +14,14 @@ exports.postNote = async (req, res) => {
   const note = await NoteModel.create(user_id, title, category, description);
   res.json(note);
 };
+exports.deleteNote = async (req, res) => {
+  const id = req.params.id;
+  const note = await NoteModel.delete(id);
+  res.json(note);
+};
+exports.updateNote = async (req, res) => {
+  const id = res.params.id;
+  const { title, category, description } = req.body;
+  const note = await NoteModel.update(id, title, category, description);
+  res.json(note);
+};

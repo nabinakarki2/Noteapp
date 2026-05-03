@@ -20,5 +20,16 @@ class NoteModel {
     );
     return note;
   }
+  static async delete(id) {
+    const [result] = await DB.query(`DELETE FROM notes WHERE id= ?`, [id]);
+    return result;
+  }
+  static async update(id, title, category, description) {
+    const [note] = await DB.query(
+      "UPDATE FROM notes SET title = ? , category= ?, description=?, where id=${id}",
+      [title, category, description],
+    );
+    return note;
+  }
 }
 module.exports = NoteModel;

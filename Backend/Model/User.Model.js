@@ -24,5 +24,11 @@ class UserModel {
     );
     return data;
   }
+  static async findByEmail(email) {
+    const [data] = await DB.query(`Select * from users where email = ?`, [
+      email,
+    ]);
+    return data;
+  }
 }
 module.exports = UserModel;
