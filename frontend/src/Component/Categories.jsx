@@ -4,86 +4,130 @@ import { CiSearch } from "react-icons/ci";
 import { FiEdit2 } from "react-icons/fi";
 import { MdOutlineDeleteOutline } from "react-icons/md";
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../Context/AuthContext';
 
-const Categories = () => {
-    const navigate = useNavigate()
+const Categories = ({ noteCategory, setNoteCategory }) => {
+    const { user } = useAuth();
+    const userObject = user ? JSON.parse(user) : null;
     const API = import.meta.env.VITE_API_URL;
-    const [note, setNote] = useState([]);
-    const fetchData = async () => {
-        const res = await axios.get(`${API}/note`);
-        setNote(res.data)
-    }
+    const navigate = useNavigate();
+    const [noteCategories, setNoteCategories] = useState([]);
+    const fetchCategories = async () => {
+        try {
+            const res = await axios.get(`${API}/categories`);
+            setNoteCategories(res.data);
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
     const handleDelete = async (id) => {
-        const res = await axios.delete(`${API}/note/${id}`)
-        window.location.reload()
-    }
+        try {
+            await axios.delete(`${API}/categories/${id}`);
+            setNoteCategories((prev) =>
+                prev.filter((item) => item.id !== id)
+            );
+        } catch (error) {
+            console.log(error);
+        }
+    };
 
     useEffect(() => {
-        fetchData()
-    }, [])
+        fetchCategories();
+    }, []);
+
+
+    const filterNoteCategory = noteCategories.filter((item) => {
+        const term = (noteCategory || "").toLowerCase();
+        return item.name?.toLowerCase().includes(term);
+    });
 
     return (
-        <div className='w-full bg-gray-50'>
-
-            <div className='flex flex-col px-4 sm:px-6 md:px-12 mt-6 h-full gap-6'>
-
-                <div className='flex flex-col sm:flex-row justify-between gap-4 sm:items-center'>
+        <div className='w-full bg-gray-50 min-h-screen rounded-sm'>
+            <div className='flex flex-col px-4 sm:px-6 md:px-12 mt-6 gap-6'>
+                <div className='flex flex-col sm:flex-row justify-between gap-4 mt-6 sm:items-center'>
                     <div>
-                        <h2 className="font-bold text-xl sm:text-2xl text-gray-800"> Categories</h2>
-                        <p className="text-gray-500 text-xs sm:text-sm mt-1">Manage your note categories</p>
+                        <h2 className="font-bold text-xl sm:text-2xl text-gray-800">
+                            Categories
+                        </h2>
+                        <p className="text-gray-500 text-xs sm:text-sm mt-1">
+                            Manage your note categories
+                        </p>
                     </div>
 
-                    <div className='h-fit w-full sm:w-36 text-center text-white p-2 rounded text-sm bg-blue-700 font-semibold'>
-                        <button className='w-full'>+ New Category</button>
-                    </div>
+                    <button
+                        onClick={() => navigate('/dashboard/addcategories')}
+                        className="bg-blue-700 text-white px-4 py-2 rounded text-sm font-semibold"
+                    >
+                        + New Category
+                    </button>
                 </div>
-
-
-                <div className='flex items-center border border-gray-200 bg-white py-1 px-2 rounded w-full sm:w-1/2'>
+                <div className='flex items-center border border-gray-200 bg-white py-2 px-2 rounded w-full sm:w-1/2'>
                     <CiSearch size={18} />
                     <input
+                        value={noteCategory}
+                        onChange={(e) => setNoteCategory(e.target.value)}
                         type="text"
                         placeholder='Search Categories'
                         className='focus:outline-none w-full ml-2 text-sm'
                     />
                 </div>
-
-
-                <div>
-                    <table className='text-center min-w-full'>
+                <div >
+                    <table className='min-w-full bg-white text-center'>
                         <thead className='shadow'>
                             <tr className='text-gray-800'>
-                                <th className='text-xs sm:text-sm font-normal py-1'>CATEGORY NAME</th>
-                                <th className='text-xs sm:text-sm font-normal py-1'>CREATED AT</th>
-                                <th className='text-xs sm:text-sm font-normal py-1'>ACTIONS</th>
+                                <th className='text-sm font-semibold py-3'>CATEGORY NAME</th>
+                                <th className='text-sm font-semibold py-3'>CREATED AT</th>
+                                <th className='text-sm font-semibold py-3'>ACTIONS</th>
                             </tr>
                         </thead>
-
                         <tbody>
-                            {note.map((val, i) => {
-                                return (
-                                    <tr key={i} className='border-b border-b-gray-300 text-gray-500 font-semibold'>
-                                        <td className='py-2 text-sm'>{val.category}</td>
-                                        <td className='text-sm '>{val.created_at.slice(0, 10)}</td>
-                                        <td className='py-2'>
+                            {filterNoteCategory.length > 0 ? (
+                                filterNoteCategory.map((val) => (
+                                    <tr
+                                        key={val.id}
+                                        className='border-b border-gray-200 text-gray-600 '
+                                    >
+                                        <td className='py-3 text-sm font-medium'>
+                                            {val.name}
+                                        </td>
+                                        <td className='text-xs'>
+                                            {val.created_at
+                                                ? new Date(val.created_at).toLocaleDateString()
+                                                : "-"}
+                                        </td>
+                                        <td className='py-3'>
                                             <div className='flex gap-3 justify-center items-center'>
-                                                <FiEdit2 size={18} color='blue' />
-                                                <MdOutlineDeleteOutline size={22} color='red' onClick={() => {
-                                                    handleDelete(val.id)
-                                                }} />
+                                                <FiEdit2 onClick={() => {
+                                                    navigate(`/dashboard/edit/categories/${val.id}`)
+                                                }}
+                                                    size={15}
+                                                    color='green'
+                                                    className='cursor-pointer'
+                                                />
+                                                <MdOutlineDeleteOutline
+                                                    size={18}
+                                                    color='red'
+                                                    className='cursor-pointer'
+                                                    onClick={() => handleDelete(val.id)}
+                                                />
                                             </div>
                                         </td>
                                     </tr>
-                                );
-                            })}
+                                ))
+                            ) : (
+                                <tr>
+                                    <td colSpan="3" className='py-6 text-sm text-gray-500'>
+                                        No Match Found
+                                    </td>
+                                </tr>
+                            )}
                         </tbody>
                     </table>
                 </div>
-
-                <hr />
             </div>
         </div>
     )
 }
 
-export default Categories
+export default Categories;

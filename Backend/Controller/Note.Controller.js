@@ -1,27 +1,49 @@
 const NoteModel = require("../Model/Note.Model");
 
-exports.getNote = async (req, res) => {
-  const note = await NoteModel.findAll();
-  res.json(note);
+exports.getNotes = async (req, res) => {
+  try {
+    const notes = await NoteModel.findAll();
+    res.json(notes);
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
 };
+
+exports.getNotesByUserId = async (req, res) => {
+  const id = req.params.id;
+  const notes = await NoteModel.findByUserId(id);
+  res.json(notes);
+};
+
 exports.getNoteById = async (req, res) => {
   const id = req.params.id;
   const note = await NoteModel.findById(id);
   res.json(note);
 };
-exports.postNote = async (req, res) => {
-  const { user_id, title, category, description } = req.body;
-  const note = await NoteModel.create(user_id, title, category, description);
-  res.json(note);
+
+exports.createNote = async (req, res) => {
+  const { user_id, category_id, title, description } = req.body;
+  const result = await NoteModel.create(
+    user_id,
+    category_id,
+    title,
+    description,
+  );
 };
+
+exports.updateNote = async (req, res) => {
+  const id = req.params.id;
+  const { category_id, title, description } = req.body;
+  const result = await NoteModel.update(id, category_id, title, description);
+};
+
 exports.deleteNote = async (req, res) => {
   const id = req.params.id;
-  const note = await NoteModel.delete(id);
-  res.json(note);
-};
-exports.updateNote = async (req, res) => {
-  const id = res.params.id;
-  const { title, category, description } = req.body;
-  const note = await NoteModel.update(id, title, category, description);
-  res.json(note);
+  const result = await NoteModel.delete(id);
+  res.json({
+    message: "Note Deleted",
+    result,
+  });
 };

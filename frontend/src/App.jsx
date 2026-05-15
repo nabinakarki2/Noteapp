@@ -9,8 +9,14 @@ import Categories from './Component/Categories'
 import Notes from './Component/Notes'
 import AddNote from './Component/AddNote'
 import EditNote from './Component/EditNote'
+import { useState } from 'react'
+import AddCategory from './Component/AddCategory'
+import EditCategory from './Component/EditCategory'
+
 
 function App() {
+  const [search, setSearch] = useState("")
+  const [category, setCategory] = useState("")
   return (
     <AuthProvider>
       <BrowserRouter>
@@ -27,19 +33,22 @@ function App() {
             path="/dashboard"
             element={
               <ProtectedRoute>
-                <Layout />
+                <Layout search={search} setSearch={setSearch} />
               </ProtectedRoute>
             }
           >
-            <Route path="/dashboard/categories" element={<Categories />} />
-            <Route path="/dashboard/mynotes" element={<Notes />} />
+            <Route path="/dashboard/categories" element={<Categories category={category} setCategory={setCategory} />} />
+            <Route path="/dashboard/mynotes" element={<Notes search={search} setSearch={setSearch} />} />
             <Route path="/dashboard/addnote" element={<AddNote />} />
-            <Route path="/dashboard/editnote" element={<EditNote />} />
+            <Route path="/dashboard/editnote/:id" element={<EditNote />} />
+            <Route path="/dashboard/addcategories" element={<AddCategory />} />
+            <Route path="/dashboard/edit/categories/:id" element={<EditCategory />} />
           </Route>
 
         </Routes>
       </BrowserRouter>
     </AuthProvider>
+
   )
 }
 
